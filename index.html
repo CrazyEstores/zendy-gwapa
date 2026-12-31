@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Happy New Year Bouquet</title>
+<meta name="claude:search" content="An animated bouquet of lilies and roses that gathers from glowing particles, with fireworks and a New Year greeting. Tap to play a melody or add your own song.">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:dark}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#000;color:#fff;font-family:Quicksand,sans-serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+header,footer{position:relative;padding:14px}
+h1{font:400 clamp(2.4rem,11vw,4.5rem) 'Great Vibes',cursive;margin:0;color:#ffd978;text-shadow:0 0 18px #ff9d3c}
+h2{color:#ff6fae;font-family:'Great Vibes',cursive;font-weight:400;text-shadow:0 0 6px #000,0 0 16px #ff3d8e;margin:4px 0;font-size:clamp(2rem,9vw,3.4rem)}
+p{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);z-index:1;pointer-events:none;font-size:1rem;margin:0;color:#000;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 12px #d9b8ff;font-weight:700;letter-spacing:.2em;min-height:1.4em}
+footer{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0)}
+button,label{display:inline-block;font:700 .9rem Quicksand,sans-serif;border:1px solid #ffd978;border-radius:99px;padding:10px 18px;margin:4px;background:#1c1848;color:#fff;cursor:pointer}
+input{position:absolute;opacity:0;width:1px}
+label:focus-within{outline:2px solid #fff}
+pre{height:4.5em;overflow:hidden;margin:0 auto 6px;max-width:560px;text-align:left;font:12px/1.5 monospace;color:#ddd;white-space:pre-wrap;word-break:break-all;display:flex;flex-direction:column;justify-content:flex-end}
+</style></head><body>
+<canvas id="c"></canvas>
+<header><p id="t"></p></header>
+<footer><pre id="code" aria-hidden="true"></pre><button id="play">Play music</button><label>Use my own song<input id="file" type="file" accept="audio/*"></label></footer>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),P=[],R=Math.random,T=Math.PI*2,{sin,cos}=Math;
+const src=document.currentScript.textContent;
+let W,H;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+size();onresize=size;
+const mix=(a,b,m)=>a.map((v,i)=>v+(b[i]-v)*Math.max(0,Math.min(1,m)));
+function add(x,y,z,c,sh=1){sh*=.88+R()*.24;P.push({x:(R()-.5)*800,y:(R()-.5)*800,z:(R()-.5)*400,tx:x,ty:y,tz:z,c:`rgb(${c.map(v=>v*sh|0)})`})}
+// pink paper wrap, flaring again below the ribbon
+for(let i=0;i<8000;i++){const t=R(),a=R()*T,y=-45+t*255,r=y<150?14+(150-y)*.64:14+(y-150)*.8,f=1+.05*sin(a*14);
+ add(cos(a)*r*f,y+(t<.03?sin(a*9)*7:0),sin(a)*r*.55*f,[214,128,150],.8+.25*sin(a*14)+(sin(a)>0?.1:-.15))}
+// leaves
+for(let i=0;i<1400;i++)add((R()-.5)*190,-60-R()*75,(R()-.5)*60-15,[40,100,50],.6+R()*.7);
+// roses: a spiral with darker grooves
+for(const[x,y,z,c]of[[-45,-105,25,[220,90,150]],[30,-80,48,[190,160,235]],[-35,-55,55,[230,110,165]],[38,-130,0,[240,145,190]],[-8,-148,-20,[175,140,225]],[62,-62,30,[225,100,160]],[-80,-65,20,[200,170,240]]])
+ for(let i=0;i<900;i++){const t=Math.sqrt(R()),a=R()*T,r=t*33;add(x+cos(a)*r,y+sin(a)*r*.82,z+22-t*t*22,c,.95+.3*sin(r*.75-a*2))}
+// stargazer lilies: six petals, white rim, dark midrib, orange anthers
+for(const[x,y,z,s,spin]of[[-82,-103,55,1,.2],[14,-22,85,1,1.6],[88,-112,45,.95,.6],[-42,-170,10,.85,2.1],[48,-168,5,.85,1.1]]){
+ for(let k=0;k<6;k++){const a=spin+k*T/6;for(let i=0;i<420;i++){const t=R(),u=R()*2-1,r=t*68*s,w=u*sin(Math.PI*Math.pow(t,.8))*(k%2?14:20)*s;
+  const lav=spin>1;let c=mix(lav?[145,105,215]:[215,55,130],lav?[232,220,255]:[252,216,232],Math.pow(Math.abs(u),3)+t*t*.3);if(Math.abs(u)<.08||R()<.03)c=lav?[100,65,170]:[150,25,90];
+  add(x+cos(a)*r-sin(a)*w,y+(sin(a)*r+cos(a)*w)*.85,z-8+sin(t*2.6)*22-(k%2)*4,c)}}
+ for(let k=0;k<6;k++){const a=spin+k*T/6+.5,l=(34+R()*14)*s;for(let i=0;i<60;i++){const t=i/60;add(x+cos(a)*l*t,y+sin(a)*l*t-10*t*t,z+15+t*30,[235,220,248])}
+  for(let i=0;i<30;i++)add(x+cos(a)*l+(R()-.5)*8,y+sin(a)*l-10+(R()-.5)*6,z+46,[235,80,160])}}
+// white ribbon bow
+for(let i=0;i<1100;i++){const t=R()*T,m=i%2?1:-1,w=R()*7;add(m*(1-cos(t))*(20+w*.4),150+sin(t)*(14+w),22+w,[238,232,232],.85+.15*cos(t))}
+for(let i=0;i<600;i++){const t=R(),m=i%2?1:-1;add(m*t*34+R()*9-4,152+t*75,24,[232,226,226])}
+P.sort((a,b)=>a.tz-b.tz);
+// violet galaxy background, drawn once
+const bg=document.createElement('canvas');bg.width=bg.height=900;
+{const b=bg.getContext('2d');
+ b.fillStyle='#05010f';b.fillRect(0,0,900,900);
+ for(let i=0;i<450;i++){const s=R()<.04?2.4:R()*1.2+.5;b.fillStyle=`hsla(${255+R()*40},70%,${75+R()*25}%,${.3+R()*.6})`;b.fillRect(R()*900,R()*900,s,s)}}
+const F=[];
+function frame(ms){
+ g.fillStyle='#000';g.fillRect(0,0,W,H);{const D=Math.hypot(W,H);g.save();g.translate(W/2,H/2);g.rotate(ms/22000);g.drawImage(bg,-D/2,-D/2,D,D);g.restore()}
+ const z0=1+1.6*Math.max(0,1-ms/5000)**2,s=Math.min(W/370,(H-270)/430)*z0,a=sin(ms/2600)*.3,co=cos(a),si=sin(a),cx=W/2,cy=H*.52;
+ for(const p of P){p.x+=(p.tx-p.x)*.03;p.y+=(p.ty-p.y)*.03;p.z+=(p.tz-p.z)*.03;
+  const x=p.x*co+p.z*si,z=p.z*co-p.x*si,k=700/(700-z)*s;g.fillStyle=p.c;g.fillRect(cx+x*k,cy+p.y*k,2.4*k,2.4*k)}
+
+ if(R()<.02){const x=R()*W,y=R()*H*.45,h=R()*360;for(let i=0;i<40;i++){const d=i/40*T,v=1+R()*2;F.push({x,y,vx:cos(d)*v,vy:sin(d)*v,h,l:1})}}
+ for(let i=F.length;i--;){const q=F[i];q.x+=q.vx;q.y+=q.vy;q.vy+=.025;q.l-=.015;if(q.l<=0){F.splice(i,1);continue}
+  g.globalAlpha=q.l;g.fillStyle=`hsl(${q.h} 100% 65%)`;g.fillRect(q.x,q.y,2.5,2.5)}
+ g.globalAlpha=1;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+let n=0,m=0;
+setInterval(()=>{n=(n+1)%40;t.textContent=[...'ZENDY, GWAPA 💐'].slice(0,n).join('');m=(m+9)%src.length;code.textContent=src.slice(Math.max(0,m-260),m)},120);
+// Auld Lang Syne (traditional New Year song): [MIDI note, beats]
+const song=[[60,1],[65,1.5],[64,.5],[65,1],[69,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[65,.5],[69,1],[72,1],[74,3],[74,1],[72,1.5],[69,.5],[69,1],[65,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[62,.5],[62,1],[60,1],[65,3]];
+let ac,timer,own,on=false;
+function tune(){let at=ac.currentTime+.05;for(const[m,b]of song){const o=ac.createOscillator(),v=ac.createGain(),d=b*.55;o.type='triangle';o.frequency.value=440*2**((m-69)/12);v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(.2,at+.03);v.gain.exponentialRampToValueAtTime(.001,at+d);o.connect(v).connect(ac.destination);o.start(at);o.stop(at+d);at+=d}timer=setTimeout(tune,(at-ac.currentTime+1)*1000)}
+function stop(){clearTimeout(timer);if(ac){ac.close();ac=null}if(own)own.pause();on=false;play.textContent='Play music'}
+function start(){on=true;play.textContent='Pause music';if(own)own.play();else{ac=new AudioContext();tune()}}
+play.onclick=()=>on?stop():start();
+file.onchange=e=>{const f=e.target.files[0];if(!f)return;stop();own=new Audio(URL.createObjectURL(f));own.loop=true;start()};
+</script></body></html>
