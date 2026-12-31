@@ -12,7 +12,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 header,footer{position:relative;padding:14px}
 h1{font:400 clamp(2.4rem,11vw,4.5rem) 'Great Vibes',cursive;margin:0;color:#ffd978;text-shadow:0 0 18px #ff9d3c}
 h2{color:#ff6fae;font-family:'Great Vibes',cursive;font-weight:400;text-shadow:0 0 6px #000,0 0 16px #ff3d8e;margin:4px 0;font-size:clamp(2rem,9vw,3.4rem)}
-p{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);z-index:1;pointer-events:none;font-size:1rem;margin:0;color:#000;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 12px #d9b8ff;font-weight:700;letter-spacing:.2em;min-height:1.4em}
+p{position:fixed;left:0;right:0;top:calc(47% + min(31vw, 23vh - 62px));transform:translateY(-50%);z-index:1;pointer-events:none;font-size:1rem;margin:0;color:#000;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 12px #d9b8ff;font-weight:700;letter-spacing:.2em;min-height:1.4em}
 footer{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0)}
 button,label{display:inline-block;font:700 .9rem Quicksand,sans-serif;border:1px solid #ffd978;border-radius:99px;padding:10px 18px;margin:4px;background:#1c1848;color:#fff;cursor:pointer}
 input{position:absolute;opacity:0;width:1px}
@@ -46,7 +46,7 @@ for(let i=0;i<600;i++){const t=R(),m=i%2?1:-1;add(m*t*34+R()*9-4,152+t*75,24,[23
 P.sort((a,b)=>a[5]-b[5]);
 // stars (kind 1) go behind the bouquet, fireworks (kind 2) on top
 const stars=[];for(let i=0;i<350;i++){const b=.45+R()*.55;stars.push([R()-.5,R()-.5,R()<.05?3:1+R(),0,0,0,b*.85,b*.78,b,1])}
-const sparks=[];for(let k=0;k<4;k++){const x=.12+R()*.76,y=.08+R()*.35,col=[[1,.5,.8],[.75,.6,1],[1,.85,.4],[.5,.8,1]][k];for(let i=0;i<40;i++){const d=i/40*T,v=.5+R()*.5;sparks.push([x,y,k/4,cos(d)*v,sin(d)*v,0,...col,2])}}
+const sparks=[];for(let k=0;k<5;k++)for(let i=0;i<50;i++){const d=i/50*T,v=1+R()*2;sparks.push([k/5,k*17.3+1,0,cos(d)*v,sin(d)*v,0,1,1,1,2])}
 const all=stars.concat(P,sparks),data=new Float32Array(all.flat());
 const VS=`attribute vec3 a,b,c;attribute float kind;uniform vec2 res;uniform float t,s,ang,dpr;varying vec4 v;
 void main(){vec2 px;float size,al=1.;
@@ -56,8 +56,12 @@ float co=cos(ang),si=sin(ang);
 float x=p.x*co+p.z*si,z=p.z*co-p.x*si,k=700./(700.-z)*s;px=vec2(res.x*.5+x*k,res.y*.47+p.y*k);size=(res.x<800.?3.5:2.8)*k;
 float tw=pow(max(0.,sin(t*2.+h*80.)),40.);v=vec4(c*(.9+.25*clamp(z/90.,-.4,1.))+tw*.6,1.);}
 else if(kind<1.5){float r=t/22.,D=length(res);vec2 q=a.xy*D;px=res*.5+vec2(q.x*cos(r)-q.y*sin(r),q.x*sin(r)+q.y*cos(r));size=a.z;}
-else{float age=fract(t/3.+a.z);px=a.xy*res+b.xy*age*110.+vec2(0.,age*age*60.);size=2.5;al=1.-age;}
-gl_Position=vec4(px.x/res.x*2.-1.,1.-px.y/res.y*2.,0.,1.);gl_PointSize=max(1.,size*dpr);if(kind>.5)v=vec4(c,al);}`;
+else{float u=t/2.2+a.x,age=fract(u)*2.2,f=age*60.,n=floor(u)+a.y;
+vec3 h=fract(sin(vec3(n,n+31.7,n+67.3)*12.9898)*43758.5453);
+px=vec2(h.x,h.y*.5)*res+b.xy*f+vec2(0.,.0125*f*f);size=res.x<800.?4.5:2.5;al=clamp(1.-f*.014,0.,1.);
+vec3 hue=h.z<.33?vec3(1.):h.z<.66?vec3(.72,.45,1.):vec3(1.,.42,.75);
+float shine=step(.8,fract(t*6.+b.x*3.7+b.y*5.3));v=vec4(mix(hue,vec3(1.),shine),al);}
+gl_Position=vec4(px.x/res.x*2.-1.,1.-px.y/res.y*2.,0.,1.);gl_PointSize=max(1.,size*dpr);if(kind>.5&&kind<1.5)v=vec4(c,al);}`;
 const FS='precision mediump float;varying vec4 v;void main(){gl_FragColor=v;}';
 if(!gl)document.getElementById('t').insertAdjacentText('beforebegin','This browser cannot show the bouquet.');
 else{
@@ -72,7 +76,7 @@ else{
   gl.drawArrays(gl.POINTS,0,all.length);requestAnimationFrame(frame)};
  requestAnimationFrame(frame)}
 let n=0;
-setInterval(()=>{n=(n+1)%40;t.textContent=[...'ZENDY, GWAPA 💐'].slice(0,n).join('')},120);
+setInterval(()=>{n=(n+1)%40;t.textContent=[...'ZENDY GWAPA'].slice(0,n).join('')},120);
 // Auld Lang Syne (traditional New Year song): [MIDI note, beats]
 const song=[[60,1],[65,1.5],[64,.5],[65,1],[69,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[65,.5],[69,1],[72,1],[74,3],[74,1],[72,1.5],[69,.5],[69,1],[65,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[62,.5],[62,1],[60,1],[65,3]];
 let ac,timer,own,on=false;
