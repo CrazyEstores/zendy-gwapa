@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Happy New Year Bouquet</title>
-<meta name="claude:search" content="An animated bouquet of lilies and roses that gathers from glowing particles, with fireworks and a New Year greeting. Tap to play a melody or add your own song.">
+<meta name="claude:search" content="An animated bouquet of lilies and roses that gathers from glowing particles, with fireworks and a New Year greeting. Tap to play a melody.">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:dark}
@@ -20,7 +20,7 @@ label:focus-within{outline:2px solid #fff}
 </style></head><body>
 <canvas id="c"></canvas>
 <header><p id="t"></p></header>
-<footer><button id="play">Play music</button><label>Use my own song<input id="file" type="file" accept="audio/*"></label></footer>
+<footer><button id="play">Play music</button></footer>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d'),P=[],R=Math.random,T=Math.PI*2,{sin,cos}=Math;
 let W,H;
@@ -73,5 +73,5 @@ function tune(){let at=ac.currentTime+.05;for(const[m,b]of song){const o=ac.crea
 function stop(){clearTimeout(timer);if(ac){ac.close();ac=null}if(own)own.pause();on=false;play.textContent='Play music'}
 function start(){on=true;play.textContent='Pause music';if(own)own.play();else{ac=new AudioContext();tune()}}
 play.onclick=()=>on?stop():start();
-file.onchange=e=>{const f=e.target.files[0];if(!f)return;stop();own=new Audio(URL.createObjectURL(f));own.loop=true;start()};
+
 </script></body></html>
